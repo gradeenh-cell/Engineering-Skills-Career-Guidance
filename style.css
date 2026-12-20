@@ -1,0 +1,279 @@
+/* ===========================
+   صندوق المحتوى
+   =========================== */
+
+.block-container {
+    background-color: rgba(10, 10, 20, 0.45);
+    padding: 40px;
+    border-radius: 20px;
+    backdrop-filter: blur(5px);
+}
+
+
+/* ===========================
+   اتجاه الصفحة العربية
+   =========================== */
+
+.stApp {
+    direction: rtl;
+    text-align: right;
+}
+
+
+/* ===========================
+   العناوين والنصوص
+   =========================== */
+
+h1, h2, h3, h4, p,
+.stMarkdown,
+label,
+.stCaption {
+    color: white !important;
+    direction: rtl;
+    text-align: right;
+}
+
+
+/* ===========================
+   خانة اسم الطالب
+   =========================== */
+
+.stTextInput input {
+
+    background-color: rgba(10,10,20,0.45) !important;
+    color: white !important;
+
+    border: 1px solid rgba(255,255,255,0.4);
+
+    border-radius: 12px;
+
+    direction: rtl;
+    text-align: right;
+}
+
+
+/* لون النص داخل الخانة */
+.stTextInput input::placeholder {
+    color: rgba(255,255,255,0.7) !important;
+}
+
+
+/* ===========================
+   الأزرار
+   =========================== */
+
+.stButton button {
+
+    width: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #8a2be2,
+        #00c6ff
+    );
+
+    color: white !important;
+
+    border-radius: 15px;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    border: none;
+
+    direction: rtl;
+}
+
+
+/* ===========================
+   مربعات الوظائف
+   =========================== */
+
+div[style*="background-color:#fafafa"] {
+
+    background-color: rgba(10,10,20,0.45) !important;
+
+    color: white !important;
+
+    border-radius: 15px !important;
+}
+
+
+div[style*="background-color:#fafafa"] h4,
+div[style*="background-color:#fafafa"] p,
+div[style*="background-color:#fafafa"] b {
+
+    color: white !important;
+
+}
+
+
+/* ===========================
+   التنبيهات
+   =========================== */
+
+div[data-testid="stAlert"] {
+
+    background-color: rgba(10,10,20,0.45) !important;
+
+    border-radius: 15px;
+
+    direction: rtl;
+
+    text-align: right;
+}
+
+
+div[data-testid="stAlert"] p {
+
+    color: white !important;
+
+}
+
+
+/* ===========================
+   تحسين النصوص العامة
+   =========================== */
+
+.stRadio,
+.stTextInput,
+.stButton {
+
+    direction: rtl;
+    text-align: right;
+
+}
+/* ===========================
+   تحسين مربعات الرسائل
+   =========================== */
+
+div[data-testid="stAlert"] {
+    background-color: rgba(10,10,20,0.65) !important;
+    border-radius: 15px !important;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+
+/* كل النص داخل الرسائل */
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span {
+    color: white !important;
+}
+
+
+/* زر إعداد خطة تطوير المهارات */
+.stLinkButton a {
+    background: linear-gradient(
+        90deg,
+        #8a2be2,
+        #00c6ff
+    ) !important;
+
+    color: white !important;
+
+    border-radius: 15px !important;
+    font-weight: bold;
+}
+
+/* ===========================
+   تعديل مربعات النجاح والتحذير والمعلومات
+   =========================== */
+
+/* كل أنواع الرسائل */
+div[data-testid="stAlert"],
+div[data-testid="stAlert"] > div {
+
+    background-color: rgba(10,10,20,0.85) !important;
+
+    border-radius: 15px !important;
+
+}
+
+
+/* النص داخل الرسائل */
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] div {
+
+    color: white !important;
+
+}
+
+
+/* أيقونة الرسالة */
+div[data-testid="stAlert"] svg {
+
+    fill: white !important;
+
+}
+
+/* ===========================
+   زر تحميل التقرير PDF
+   =========================== */
+
+.stDownloadButton button {
+
+    width: 100% !important;
+
+    background: linear-gradient(
+        90deg,
+        #8a2be2,
+        #00c6ff
+    ) !important;
+
+    color: white !important;
+
+    border-radius: 15px !important;
+
+    font-size: 18px !important;
+
+    font-weight: bold !important;
+
+    border: none !important;
+
+}
+
+
+/* عند مرور الماوس */
+.stDownloadButton button:hover {
+
+    opacity: 0.85;
+
+}
+
+/* ===========================
+   تصغير العنوان الرئيسي
+   =========================== */
+
+h1 {
+
+    font-size: 42px !important;
+
+    font-weight: 700 !important;
+
+    line-height: 1.15 !important;
+
+    text-align: center !important;
+
+}
+
+
+/* الوصف الإنجليزي */
+
+.stCaption {
+
+    font-size: 15px !important;
+
+    text-align: center !important;
+
+}
+
+
+/* العنوان العربي */
+
+h3 {
+
+    text-align: center !important;
+
+}
