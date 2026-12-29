@@ -7,14 +7,17 @@ import base64
 from question_selector import select_questions
 import importlib
 from development_plan_pdf import create_development_plan_pdf
+import re
+from pathlib import Path
+
 # ===========================
 # إعداد الصفحة
 # ===========================
-
 st.set_page_config(
     page_title="Engineering Skills & Career Guidance",
     page_icon="⚙️",
-    layout="centered"
+    layout="centered",
+    initial_sidebar_state="collapsed",
 )
 
 # ===========================
@@ -29,6 +32,9 @@ try:
         )
 except FileNotFoundError:
     pass
+
+
+
 
 # ===========================
 # خلفية التطبيق
@@ -79,54 +85,104 @@ if "answers" not in st.session_state:
 # ===========================
 
 if st.session_state.page == "home":
+    
 
     st.markdown(
-        "<h1 style='text-align: center; color: #666666; background: transparent;'>Engineering Skills & Career Guidance</h1>",
-        unsafe_allow_html=True
+    "<h1 style='text-align: center; color: #666666; background: transparent; font-size: 20px; margin-top: 30px;'>Engineering Skills & Career Guidance</h1>",
+    unsafe_allow_html=True
     )
+    
 
     st.markdown(
-        "<div style='text-align: center; direction: rtl; font-size: 20px; color: #7a7a7a; background: transparent;'>اكتشف نقاط قوتك، طور مهاراتك، واستكشف مسارك المهني المستقبلي</div>",
+        "<div style='text-align: center; direction: rtl; font-size: 16px; color: #7a7a7a; background: transparent; font-weight: bold;'>اكتشف نقاط قوتك، طور مهاراتك، واستكشف مسارك المهني المستقبلي</div>",
         unsafe_allow_html=True
     )
     
 
     st.markdown(
-        "<h3 style='text-align: center; direction: rtl; color: #666666; background: transparent;'>ابدأ رحلتك في قياس المهارات والإرشاد المهني</h3>",
-        unsafe_allow_html=True
-    )
+    "<h3 style='text-align: center; direction: rtl; color: #666666; background: transparent; font-size: 15px;'>ابدأ رحلتك في قياس المهارات والإرشاد المهني</h3>",
+    unsafe_allow_html=True
+)
+    
 
     # ===========================
     # اسم الطالب
     # ===========================
 
-    name = st.text_input(
-        "اسم الطالب",
-        placeholder="أدخل اسمك"
+
+    st.markdown("""
+    <style>
+
+    /* مربع إدخال اسم الطالب */
+    div[data-testid="stTextInput"] input {
+        font-size: 16px !important;
+        height: 32px !important;
+        text-align: center;
+    }
+
+    /* نص placeholder */
+    div[data-testid="stTextInput"] input::placeholder {
+        font-size: 12px !important;
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
+
+
+    col1, col2, col3 = st.columns([1, 2, 1])
+
+    with col2:
+        name = st.text_input(
+            "",
+            placeholder="أدخل اسمك",
+            label_visibility="collapsed"
+        )
+
+
+    st.markdown(
+        """
+        <hr style="
+            margin: 5px 0px;
+            border: 0;
+            border-top: 1px solid rgba(120,120,120,0.3);
+        ">
+        """,
+        unsafe_allow_html=True
     )
 
-    st.divider()
-
+    
     # ===========================
     # اختيار التخصص
     # ===========================
 
     st.markdown("""
     <style>
+
+    /* حجم خيارات التخصص */
     div[data-testid="stRadio"] label {
-        font-size: 22px !important;
+        font-size: 17px !important;
     }
+
     div[data-testid="stRadio"] label p {
-        font-size: 22px !important;
+        font-size: 17px !important;
     }
+
     </style>
     """, unsafe_allow_html=True)
-    
 
-    st.subheader("اختر التخصص")
 
-    st.caption(
-        "اختر التخصص الذي ترغب في تقييم مهاراتك فيه، ليتم قياس مهاراتك وفق متطلبات هذا التخصص وعرض المسارات المهنية المناسبة لك."
+    st.markdown(
+        "<h3 style='text-align: right; direction: rtl; color: #666666; font-size: 18px;'>اختر التخصص</h3>",
+        unsafe_allow_html=True
+)
+
+    st.markdown(
+        """
+        <div style='text-align: center; direction: rtl; font-size: 16px; color: #7a7a7a; background: transparent; font-weight: bold;'>
+        اختر التخصص الذي ترغب في تقييم مهاراتك فيه، ليتم قياس مهاراتك وفق متطلبات هذا التخصص وعرض المسارات المهنية المناسبة لك.
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
     selected_major = st.radio(
@@ -138,37 +194,115 @@ if st.session_state.page == "home":
         ]
     )
 
-    st.divider()
-
+    st.markdown(
+        """
+        <hr style="
+            margin: 5px 0px;
+            border: 0;
+            border-top: 1px solid rgba(120,120,120,0.3);
+        ">
+        """,
+        unsafe_allow_html=True
+    )
 
     # ===========================
     # اختيار عدد الأسئلة
     # ===========================
 
-    st.subheader("اختر عدد الأسئلة")
+    st.markdown(
+        """
+        <h3 style="
+            text-align: right;
+            direction: rtl;
+            color: #666666;
+            font-size: 18px;
+            margin-bottom: 5px;
+        ">
+        اختر عدد الأسئلة
+        </h3>
+        """,
+        unsafe_allow_html=True
+    )
 
-    st.caption(
-        "اختر عدد الأسئلة المناسب، وكلما زاد عدد الأسئلة كانت نتائج التقييم أكثر دقة وشمولية."
+    st.markdown(
+        """
+        <div style='
+            text-align: center;
+            direction: rtl;
+            font-size: 16px;
+            color: #7a7a7a;
+            background: transparent;
+            padding-right: 5px;
+            font-weight: bold;
+        '>
+        اختر عدد الأسئلة المناسب، وكلما زاد عدد الأسئلة كانت نتائج التقييم أكثر دقة وشمولية.
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
     question_count = st.radio(
         "",
         [
-            "🟢 تقييم سريع (30 سؤالًا)",
-            "🔵 تقييم قياسي (60 سؤالًا) ",
-            "🟣 تقييم شامل (100 سؤالًا)"
+            "🟢 تقييم سريع (30 سؤالاً)",
+            "🔵 تقييم قياسي (60 سؤالاً)",
+            "🟣 تقييم شامل (100 سؤالاً)"
         ]
     )
 
-    if st.button("ابدأ التقييم", key="start_button"):
+    st.markdown("""
+    <style>
+
+    /* زر ابدأ التقييم */
+    .st-key-start_button button {
+        height: 32px !important;
+    }
+
+    .st-key-start_button button p {
+        font-size: 13px !important;
+        font-weight: 700 !important;
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
+
+
+    col1, col2, col3 = st.columns([1, 2, 1])
+
+    with col2:
+
+        start = st.button(
+            "ابدأ التقييم",
+            key="start_button",
+            use_container_width=True
+        )
+
+    if start:
 
         if name.strip() == "":
-            st.warning("يرجى إدخال اسم الطالب")
+            st.markdown(
+                """
+                <div style="
+                    background-color: rgba(0,0,0,0.75);
+                    border-radius: 8px;
+                    padding: 12px;
+                    color: white;
+                    text-align: center;
+                    direction: rtl;
+                    font-size: 15px;
+                    font-weight: bold;
+                ">
+                    يرجى إدخال اسم الطالب
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
 
         else:
 
             st.session_state.student_name = name
             st.session_state.selected_major = selected_major
+
             # ===========================
             # تحميل ملفات التخصص
             # ===========================
@@ -228,20 +362,46 @@ if st.session_state.page == "home":
 if st.session_state.page == "intro_assessment":
 
     st.markdown(
-        "<div style='text-align: center; direction: rtl; font-size: 28px; font-weight: 700;'>قبل أن نبدأ</div>",
+        """
+        <div style="
+            text-align: center;
+            direction: rtl;
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 40px;
+        ">
+        قبل أن نبدأ
+        </div>
+        """,
         unsafe_allow_html=True
     )
 
     st.markdown(
         """
-        <div style='text-align: center; direction: rtl; font-size: 20px; color: #FFFFFF; line-height: 1.8;'>
-            هذا ليس امتحانًا ولا توجد عليه علامات.<br>
+        <div style='text-align: center; direction: rtl; font-size: 30px; color: #FFFFFF; line-height: 1.8;'>
+            هذا ليس امتحاناً ولا توجد عليه علامات.<br>
             الهدف منه مساعدتك في تقييم مهاراتك واكتشاف نقاط قوتك ومجالات التطوير.<br>
-            كلما أجبت بصدق وبدقة، كانت النتيجة أقرب إلى واقعك وأفضل في توجيهك المهني.
+            كلما أجبت بصدق ودقة، كانت النتيجة أقرب إلى واقعك وأفضل في توجيهك المهني.
         </div>
         """,
         unsafe_allow_html=True
     )
+
+    st.markdown("""
+    <style>
+
+    /* تكبير زر "فهمت، لنبدأ" فقط */
+    div.stButton > button {
+        height: 65px !important;
+    }
+
+    div.stButton > button p {
+        font-size: 22px !important;
+        font-weight: 700 !important;
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
@@ -271,19 +431,33 @@ elif st.session_state.page == "question":
     )
 
     st.markdown(
-        f"<div style='font-size: 22px; font-weight: 600; text-align: right;'>"
-        f"{q['question']}</div>",
+        f"""
+        <div style="
+            font-size:clamp(22px, 2vw, 30px);
+            font-weight:700;
+            text-align:right;
+            line-height:1.8;
+            padding:15px 5px;
+        ">
+            {q['question']}
+        </div>
+        """,
         unsafe_allow_html=True
-    )
+    )   
 
     st.markdown("""
     <style>
+
     div[data-testid="stRadio"] label {
-        font-size: 20px !important;
+        font-size: clamp(16px, 1.5vw, 23px) !important;
+        padding: 8px 0;
     }
+
     div[data-testid="stRadio"] label p {
-        font-size: 20px !important;
+        font-size: clamp(16px, 1.5vw, 23px) !important;
+        line-height: 1.8 !important;
     }
+
     </style>
     """, unsafe_allow_html=True)
 
@@ -302,13 +476,29 @@ elif st.session_state.page == "question":
         label_visibility="collapsed"
     )
 
+    st.markdown("""
+    <style>
+
+    div.stButton > button {
+        width: 180px !important;
+        height: 55px !important;
+        border-radius: 12px !important;
+    }
+
+    div.stButton > button p {
+        font-size: 20px !important;
+        font-weight: 700 !important;
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
 
     if st.button(
-        "التالي ➜",
-        key=f"next_{index}"
+        "➜ التالـي",
+        key=f"next_{index}",
     ):
 
-
+        
         if answer is None:
 
             st.warning(
@@ -350,10 +540,39 @@ elif st.session_state.page == "question":
 
 elif st.session_state.page == "result":
 
-    st.title("🎉 ملفك المهاري")
+    st.markdown(
+            f"""
+            <div style="
+                text-align:right;
+                direction:rtl;
+                font-size:22px;
+                font-weight:600;
+                color:white;
+                margin-top:50px;
+                margin-bottom:20px;
+            ">
+                🧑‍🔧 الطالب: <span style="color:#4FC3F7;">{st.session_state.student_name}</span>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
-    st.write(f"الطالب: {st.session_state.student_name}")
+    st.markdown(
+    """
+        <h2 style="
+            text-align:center;
+            direction:rtl;
+            color:white;
+            font-size:28px;
+            margin-bottom:10px;
+        ">
+        🎉 ملفك المهاري
+        </h2>
+        """,
+        unsafe_allow_html=True
+    )
 
+    
     # حساب المهارات
     results = calculate_skills(
         st.session_state.selected_questions,
@@ -365,7 +584,19 @@ elif st.session_state.page == "result":
     # تحليل المهارات
     # ===========================
 
-    st.subheader("🎯 تحليل المهارات")
+    st.markdown(
+        """
+        <h3 style="
+            text-align:right;
+            direction:rtl;
+            color:white;
+            font-size:20px;
+        ">
+        🎯 تحليل المهارات
+        </h3>
+        """,
+        unsafe_allow_html=True
+    )
 
     # ترتيب المهارات من الأعلى إلى الأقل
     sorted_skills = sorted(
@@ -378,22 +609,93 @@ elif st.session_state.page == "result":
     # أعلى 3 مهارات
     # ===========================
 
-    st.write("### ✅ أبرز نقاط القوة")
+    def fix_mixed_text(text):
+        return re.sub(
+            r'([A-Za-z0-9+\-/.]+)',
+            lambda m: f'<span dir="ltr">{m.group(0)}</span>',
+            text
+        )
+
+    st.markdown(
+        """
+        <h3 style="
+            text-align:right;
+            direction:rtl;
+            color:white;
+            font-size:18px;
+            margin-bottom:10px;
+        ">
+        ✅ أبرز نقاط القوة
+        </h3>
+        """,
+        unsafe_allow_html=True
+    )
 
     for skill in sorted_skills[:3]:
-        st.success(
-            f"{skill['name']} : {skill['percentage']}%"
+        skill_name = fix_mixed_text(skill["name"])
+        st.markdown(
+            f"""
+            <div style="
+                background-color: rgba(25,60,120,0.85);
+                border: 1px solid rgba(255,255,255,0.25);
+                border-radius: 12px;
+                 width: 100%;
+                margin: 0 auto 8px auto;
+                padding: 10px;
+                color: white;
+                text-align: center;
+                direction: rtl;
+                font-size: 18px;
+                font-weight: 600;
+            ">
+                {skill_name} |🎯 %{skill['percentage']}
+            </div>
+            """,
+            unsafe_allow_html=True
         )
 
     # ===========================
     # أقل 4 مهارات
     # ===========================
 
-    st.write("### ⚠️ المهارات الأكثر حاجة للتطوير")
+    st.markdown(
+        """
+        <h3 style="
+            text-align:right;
+            direction:rtl;
+            color:white;
+            font-size:18px;
+            margin-bottom:10px;
+        ">
+        ⚠️ المهارات الأكثر حاجة للتطوير
+        </h3>
+        """,
+        unsafe_allow_html=True
+    )
 
     for skill in sorted_skills[-4:]:
-        st.warning(
-            f"{skill['name']} : {skill['percentage']}%"
+
+        skill_name = fix_mixed_text(skill["name"])
+
+        st.markdown(
+            f"""
+            <div style="
+                background-color: rgba(120,70,20,0.85);
+                border: 1px solid rgba(255,255,255,0.25);
+                border-radius: 12px;
+                width: 100%;
+                margin: 0 auto 8px auto;
+                padding: 10px;
+                color: white;
+                text-align: center;
+                direction: rtl;
+                font-size: 18px;
+                font-weight: 600;
+            ">
+                {skill_name} |🎯 %{skill['percentage']}
+            </div>
+            """,
+            unsafe_allow_html=True
         )
 
     # ===========================
@@ -402,10 +704,46 @@ elif st.session_state.page == "result":
 
     best = get_best_skill(results)
 
-    st.subheader("🌟 أبرز نقطة قوة لديك")
+    st.markdown("""
+    <style>
 
-    st.success(
-        f"{results[best]['name']} ({results[best]['percentage']}%)"
+    h3 {
+        font-size: 18px !important;
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
+
+    st.markdown(
+        """
+        <h3 style="text-align: center; color: white; direction: rtl; margin: 14px 0 8px 0;">
+            🏆 أبرز نقاط القوة
+        </h3>
+        """,
+        unsafe_allow_html=True
+    )
+
+    best_name = fix_mixed_text(results[best]["name"])
+
+    st.markdown(
+        f"""
+        <div style="
+            background-color: rgba(25,90,40,0.85);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 12px;
+            width: 100%;
+            margin: 0 auto 8px auto;
+            padding: 10px;
+            color: white;
+            text-align: center;
+            direction: rtl;
+            font-size: 18px;
+            font-weight: 600;
+        ">
+            {best_name} |🎯 %{results[best]['percentage']}
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
     # ===========================
@@ -414,8 +752,26 @@ elif st.session_state.page == "result":
 
     st.subheader("💼 المسارات المهنية المقترحة")
 
-    st.info(
-        "تمثل المسارات التالية أفضل الخيارات التي تتوافق مع مهاراتك الحالية. يمكنك استكشاف فرص العمل المتاحة في الأردن والتعرف على متطلبات سوق العمل لكل مسار."
+    st.markdown(
+        """
+        <div style="
+            background-color: rgba(20,80,150,0.30);
+            border: 1px solid rgba(120,180,255,0.45);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            color: white;
+            text-align: center;
+            direction: rtl;
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 1.6;
+        ">
+            تمثل المسارات التالية أفضل الخيارات التي تتوافق مع مهاراتك الحالية.
+            يمكنك استكشاف فرص العمل المتاحة في الأردن والتعرف على متطلبات سوق العمل لكل مسار.
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
     job_results = recommend_jobs(
@@ -436,22 +792,38 @@ elif st.session_state.page == "result":
     <div dir="rtl" style="
     border:1px solid rgba(255,255,255,0.35);
     border-radius:15px;
-    padding:18px;
-    margin-bottom:10px;
+    padding:10px;
+    margin-bottom:8px;
     background-color:rgba(10,10,20,0.65);
     color:white;">
 
-    <h4 style="margin:0;color:white;">
+    <h4 style="
+        margin:0;
+        color:white;
+        text-align:center;
+        font-size:20px;
+        font-weight:bold;
+    ">
     {medal} {job['name']}
     </h4>
 
-    <p style="margin-top:12px;color:white;">
-    <b>سبب الترشيح:</b><br>
+    <p style="
+        margin-top:12px;
+        color:white;
+        font-size:16px;
+        line-height:1.5;
+    ">
+   <b>💡 سبب الترشيح:</b><br>
     تم اقتراح هذا المسار بناءً على أعلى مهاراتك التي ظهرت في التقييم.
     </p>
 
-    <p style="margin-top:10px;color:#EAEAEA;line-height:1.8;">
-    {job['description']}
+    <p style="
+        margin-top:10px;
+        color:#EAEAEA;
+        line-height:1.5;
+        font-size:16px;
+    ">
+        {job['description']}
     </p>
 
     </div>
@@ -465,9 +837,45 @@ elif st.session_state.page == "result":
 
     st.subheader("🔎 استكشاف فرص العمل")
 
-    st.write(
-        "اختر منصة البحث لاستكشاف فرص العمل المرتبطة بجميع المسارات المهنية المقترحة لك في الأردن."
+    st.markdown(
+        """
+        <div style="
+            background-color: rgba(20,80,150,0.25);
+            border: 1px solid rgba(120,180,255,0.35);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 12px;
+            color:white;
+            text-align:center;
+            direction:rtl;
+            font-size:16px;
+            font-weight:bold;
+            line-height:1.5;
+        ">
+            اختر منصة البحث لاستكشاف فرص العمل المرتبطة بجميع المسارات المهنية المقترحة لك في الأردن.
+        </div>
+        """,
+        unsafe_allow_html=True
     )
+
+    st.markdown("""
+    <style>
+
+    div[data-testid="stLinkButton"] a {
+        height: 40px !important;
+        border-radius: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    div[data-testid="stLinkButton"] a p {
+        font-size: 16px !important;
+        font-weight: bold !important;
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
 
     search_links = build_job_search_links(job_results)
 
@@ -499,19 +907,50 @@ elif st.session_state.page == "result":
 
     st.subheader("📝 الخطوة التالية")
 
-    st.write(
-        "بعد التعرف على المهارات التي تحتاج إلى تطوير، "
-        "قم بإعداد خطة تطوير شخصية باستخدام النموذج المعتمد."
+    st.markdown(
+        """
+        <div style="
+            background-color: rgba(20,80,150,0.25);
+            border: 1px solid rgba(120,180,255,0.35);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 12px;
+            color:white;
+            text-align:center;
+            direction:rtl;
+            font-size:16px;
+            font-weight:bold;
+            line-height:1.5;
+        ">
+            بعد التعرف على المهارات التي تحتاج إلى تطوير،
+            قم بإعداد خطة تطوير شخصية باستخدام النموذج المعتمد.
+        </div>
+        """,
+        unsafe_allow_html=True
     )
+   
+    st.markdown("""
+    <style>
 
+    
+
+    </style>
+    """, unsafe_allow_html=True)
+    
     col1, col2 = st.columns(2)
 
     with col1:
-        st.link_button(
-            "📝 إعداد خطة تطوير المهارات",
-            "https://docs.google.com/document/d/1LpnP2-WMC1exztCRu9LigEG_sVHX0n9m/edit?usp=sharing&ouid=108270432349666478536&rtpof=true&sd=true",
+        if st.button(
+            "📝 فتح نموذج خطة تطوير المهارات",
             use_container_width=True
-        )
+        ):
+            template_path = os.path.join(
+                "Templates",
+                 "نموذج خطة تحسين المهارات.docx"
+            )
+
+            os.startfile(template_path)
+        
 
     with col2:
 
@@ -520,56 +959,61 @@ elif st.session_state.page == "result":
             key="development_plan_button",
             use_container_width=True
         ):
+            downloads_folder = str(Path.home() / "Downloads")
+           
+            pdf_path = os.path.join(
+                downloads_folder,
+                f"خطة_التطوير_{st.session_state.student_name}.pdf"
+            )
+
 
             pdf_file = create_development_plan_pdf(
-                "development_plan.pdf",
+                pdf_path,
                 st.session_state.student_name,
                 st.session_state.selected_major,
                 results
             )
 
-            with open(pdf_file, "rb") as file:
+            os.startfile(pdf_file)
+            st.success("✅ تم إنشاء خطة التطوير وحفظها في مجلد Downloads.")
 
-                st.download_button(
-                    label="⬇️ تحميل خطة التطوير الشخصية",
-                    data=file,
-                    file_name=f"خطة_التطوير_{st.session_state.student_name}.pdf",
-                    mime="application/pdf",
-                    use_container_width=True
-                )
 
     # ===========================
     # تقرير PDF
     # ===========================
 
     st.subheader("📄 تقرير النتائج")
-    
 
-    if st.button(
-        "إنشاء تقرير PDF",
-        key="create_pdf_button"
-    ):
+    col1, col2, col3 = st.columns([2, 3, 2])
 
-        pdf_file = create_pdf(
-            "student_report.pdf",
-            st.session_state.student_name,
-            {
-                data["name"]: round(data["percentage"] / 5)
-                for data in results.values()
-            },
-            job_results,
-            st.session_state.selected_major,
-            st.session_state.question_count
-        )
+    with col2:
 
-        with open(pdf_file, "rb") as file:
+        if st.button(
+            "إنشاء تقرير PDF",
+            key="create_pdf_button",
+            use_container_width=True
+        ):
 
-            st.download_button(
-                label="⬇️ تحميل التقرير",
-                data=file,
-                file_name=f"تقرير_{st.session_state.student_name}.pdf",
-                mime="application/pdf"
+            downloads_folder = str(Path.home() / "Downloads")
+
+            pdf_path = os.path.join(
+                downloads_folder,
+                f"تقرير_{st.session_state.student_name}.pdf"
             )
+
+            pdf_file = create_pdf(
+                pdf_path,
+                st.session_state.student_name,
+                {
+                    data["name"]: round(data["percentage"] / 5)
+                    for data in results.values()
+                },
+                job_results,
+                st.session_state.selected_major,
+                st.session_state.question_count
+            )
+            os.startfile(pdf_file)
+            st.success("✅ تم إنشاء التقرير وحفظه في مجلد Downloads.")
 
         st.divider()
 
