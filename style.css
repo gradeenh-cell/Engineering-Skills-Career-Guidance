@@ -185,3 +185,68 @@ div[data-testid="stAlert"] svg {
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-sizing: border-box;
 }
+
+/* ===========================
+   تكيّف كامل للتطبيق على الهاتف
+   =========================== */
+
+@media (max-width: 768px) {
+    .block-container {
+        width: 96% !important;
+        max-width: 100% !important;
+        padding: 12px 12px 104px 12px !important;
+        border-radius: 16px !important;
+    }
+
+    h1 {
+        font-size: clamp(1.25rem, 6vw, 1.85rem) !important;
+        line-height: 1.25 !important;
+        margin-bottom: 0.4rem !important;
+    }
+
+    h2, h3 {
+        font-size: clamp(1.02rem, 4.6vw, 1.35rem) !important;
+        line-height: 1.35 !important;
+    }
+
+    .question-box {
+        font-size: clamp(16px, 4.4vw, 20px) !important;
+        line-height: 1.65 !important;
+        padding: 14px 16px !important;
+        margin-bottom: 16px !important;
+        border-radius: 15px !important;
+    }
+
+    div[data-testid="stAlert"],
+    div[data-testid="stAlert"] > div {
+        padding: 10px 12px !important;
+        border-radius: 12px !important;
+    }
+
+    div[data-testid="stAlert"] p,
+    div[data-testid="stAlert"] span,
+    div[data-testid="stAlert"] div {
+        font-size: clamp(13px, 3.7vw, 15.5px) !important;
+        line-height: 1.55 !important;
+    }
+
+    .stRadio label,
+    div[role="radiogroup"] > label {
+        font-size: clamp(14px, 3.9vw, 16px) !important;
+        line-height: 1.5 !important;
+        padding: 8px 10px !important;
+    }
+
+    .stButton button,
+    .stDownloadButton button,
+    .stLinkButton a {
+        min-height: 44px !important;
+        font-size: clamp(14px, 4vw, 16.5px) !important;
+        padding: 10px 14px !important;
+    }
+
+    .stTextInput input {
+        font-size: 16px !important; /* يمنع زووم iOS التلقائي عند الكتابة */
+        min-height: 44px !important;
+    }
+}
