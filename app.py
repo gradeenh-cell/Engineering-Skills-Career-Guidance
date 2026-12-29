@@ -9,7 +9,7 @@ import importlib
 from development_plan_pdf import create_development_plan_pdf
 import re
 from pathlib import Path
-
+import tempfile
 # ===========================
 # إعداد الصفحة
 # ===========================
@@ -977,7 +977,6 @@ elif st.session_state.page == "result":
             os.startfile(pdf_file)
             st.success("✅ تم إنشاء خطة التطوير وحفظها في مجلد Downloads.")
 
-
     # ===========================
     # تقرير PDF
     # ===========================
@@ -993,12 +992,14 @@ elif st.session_state.page == "result":
             key="create_pdf_button",
             use_container_width=True
         ):
-
-            downloads_folder = str(Path.home() / "Downloads")
+            safe_name = "".join(
+                c for c in str(st.session_state.student_name)
+                if c.isalnum() or c in (" ", "_", "-")
+            ).strip() or "student"
 
             pdf_path = os.path.join(
-                downloads_folder,
-                f"تقرير_{st.session_state.student_name}.pdf"
+                tempfile.gettempdir(),
+                f"تقرير_{safe_name}.pdf"
             )
 
             pdf_file = create_pdf(
@@ -1012,8 +1013,22 @@ elif st.session_state.page == "result":
                 st.session_state.selected_major,
                 st.session_state.question_count
             )
-            os.startfile(pdf_file)
-            st.success("✅ تم إنشاء التقرير وحفظه في مجلد Downloads.")
+
+            with open(pdf_file, "rb") as f:
+                pdf_bytes = f.read()
+
+            st.session_state["generated_pdf_bytes"] = pdf_bytes
+            st.session_state["generated_pdf_name"] = f"تقرير_{safe_name}.pdf"
+            st.success("✅ تم إنشاء التقرير بنجاح.")
+
+        if "generated_pdf_bytes" in st.session_state:
+            st.download_button(
+                label="⬇️ تحميل تقرير PDF",
+                data=st.session_state["generated_pdf_bytes"],
+                file_name=st.session_state.get("generated_pdf_name", "report.pdf"),
+                mime="application/pdf",
+                use_container_width=True
+            )
 
         st.divider()
 
@@ -1021,10 +1036,11 @@ elif st.session_state.page == "result":
             "🔄 إعادة الاختبار",
             key="restart_button"
         ):
-
             st.session_state.page = "home"
             st.session_state.question_index = 0
             st.session_state.answers = []
             st.session_state.student_name = ""
+            st.session_state.pop("generated_pdf_bytes", None)
+            st.session_state.pop("generated_pdf_name", None)
 
             st.rerun()
