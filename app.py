@@ -900,8 +900,7 @@ elif st.session_state.page == "result":
 
     else:
         st.info("لا توجد مسارات مهنية لإنشاء روابط البحث.")
-    
-    # ===========================
+   # ===========================
     # خطة تطوير المهارات
     # ===========================
 
@@ -928,44 +927,43 @@ elif st.session_state.page == "result":
         """,
         unsafe_allow_html=True
     )
-   
-    st.markdown("""
-    <style>
 
-    
-
-    </style>
-    """, unsafe_allow_html=True)
-    
     col1, col2 = st.columns(2)
 
     with col1:
-        if st.button(
-            "📝 فتح نموذج خطة تطوير المهارات",
-            use_container_width=True
-        ):
-            template_path = os.path.join(
-                "Templates",
-                 "نموذج خطة تحسين المهارات.docx"
-            )
+        template_path = os.path.join(
+            "Templates",
+            "نموذج خطة تحسين المهارات.docx"
+        )
+        if os.path.exists(template_path):
+            with open(template_path, "rb") as f:
+                template_bytes = f.read()
 
-            os.startfile(template_path)
-        
+            st.download_button(
+                label="📝 تحميل نموذج خطة تطوير المهارات",
+                data=template_bytes,
+                file_name="نموذج خطة تحسين المهارات.docx",
+                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                use_container_width=True
+            )
+        else:
+            st.warning("⚠️ نموذج خطة تحسين المهارات غير متوفر حالياً.")
 
     with col2:
-
         if st.button(
             "🧭 إنشاء خطة التطوير الشخصية",
             key="development_plan_button",
             use_container_width=True
         ):
-            downloads_folder = str(Path.home() / "Downloads")
-           
-            pdf_path = os.path.join(
-                downloads_folder,
-                f"خطة_التطوير_{st.session_state.student_name}.pdf"
-            )
+            safe_name = "".join(
+                c for c in str(st.session_state.student_name)
+                if c.isalnum() or c in (" ", "_", "-")
+            ).strip() or "student"
 
+            pdf_path = os.path.join(
+                tempfile.gettempdir(),
+                f"خطة_التطوير_{safe_name}.pdf"
+            )
 
             pdf_file = create_development_plan_pdf(
                 pdf_path,
@@ -974,9 +972,21 @@ elif st.session_state.page == "result":
                 results
             )
 
-            os.startfile(pdf_file)
-            st.success("✅ تم إنشاء خطة التطوير وحفظها في مجلد Downloads.")
+            with open(pdf_file, "rb") as f:
+                plan_bytes = f.read()
 
+            st.session_state["generated_plan_bytes"] = plan_bytes
+            st.session_state["generated_plan_name"] = f"خطة_التطوير_{safe_name}.pdf"
+            st.success("✅ تم إنشاء خطة التطوير بنجاح.")
+
+        if "generated_plan_bytes" in st.session_state:
+            st.download_button(
+                label="⬇️ تحميل خطة التطوير PDF",
+                data=st.session_state["generated_plan_bytes"],
+                file_name=st.session_state.get("generated_plan_name", "development_plan.pdf"),
+                mime="application/pdf",
+                use_container_width=True
+            )
     # ===========================
     # تقرير PDF
     # ===========================
